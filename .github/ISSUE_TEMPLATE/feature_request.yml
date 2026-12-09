@@ -1,0 +1,28 @@
+name: Feature request
+description: Propose a capability for the skill, MCP server or SDK
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: Describe the agent use case, not the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - skill
+        - mcp-server
+        - sdk-python
+        - sdk-typescript
+        - policies

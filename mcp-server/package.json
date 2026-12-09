@@ -1,13 +1,35 @@
 {
-  "name": "@tradeguard/mcp-server",
+  "name": "tradeguard-mcp",
   "version": "1.0.0",
-  "private": true,
+  "description": "MCP server for TradeGuard: deterministic risk checks for AI agents",
   "type": "module",
-  "description": "MCP server exposing TradeGuard pre-trade risk decisions to AI agents",
   "bin": {
     "tradeguard-mcp": "./server.mjs"
   },
+  "files": [
+    "server.mjs",
+    "README.md"
+  ],
   "engines": {
     "node": ">=18"
-  }
+  },
+  "license": "MIT",
+  "author": "TradeGuard",
+  "homepage": "https://github.com/bolitaria/tradeguard-skill",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bolitaria/tradeguard-skill.git",
+    "directory": "mcp-server"
+  },
+  "bugs": {
+    "url": "https://github.com/bolitaria/tradeguard-skill/issues"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "ai-agents",
+    "risk",
+    "trading",
+    "fintech"
+  ]
 }
