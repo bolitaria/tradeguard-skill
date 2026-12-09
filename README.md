@@ -6,7 +6,7 @@ A skill, an MCP server and two SDKs that let an AI agent validate a trade or a
 payment against a **deterministic risk policy** before executing it. The answer
 is `ALLOW` or `DENY`, with a reason code and an audit id.
 
-[![CI](https://github.com/OWNER/tradeguard-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/tradeguard-skill/actions/workflows/ci.yml)
+[![CI](https://github.com/bolitaria/tradeguard-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/bolitaria/tradeguard-skill/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A prompt is not a control. This skill gives your agent a control it can call:
@@ -30,7 +30,7 @@ limits are evaluated in code, every decision is stored, and the agent cannot
 ## 60-second quickstart
 
 ```bash
-git clone https://github.com/OWNER/tradeguard-skill.git
+git clone https://github.com/bolitaria/tradeguard-skill.git
 cd tradeguard-skill
 
 export TRADEGUARD_URL=https://api.tradeguard.example
