@@ -34,7 +34,7 @@ Tu tenant arranca en modo `SHADOW` con la política `trading-desk` activa: verá
 `wouldDeny` sin bloquear nada.
 
 Para bloquear de verdad, pasa al plan Starter y cambia el modo a `ENFORCE`. Los
-packs de `policies/` distintos de `trading-desk` también requieren plan de pago.
+packs de pago (pagos y compras) se instalan desde la consola, no vienen en este repo.
 
 ## Siguiente paso
 

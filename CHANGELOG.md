@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- The public repository ships only the starter `trading-desk` policy. The payment
+  and procurement packs are installed from the console with a paid plan.
+
 ## 1.0.0
 
 - `SKILL.md` for agents: when to call the engine, how to read a denial, fail closed.

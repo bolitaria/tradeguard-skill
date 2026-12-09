@@ -21,7 +21,7 @@ limits are evaluated in code, every decision is stored, and the agent cannot
 | `mcp-server/` | MCP tools: `check_trade`, `get_decision`, `usage` |
 | `sdk/python/` | client with the standard library only |
 | `sdk/typescript/` | client with native `fetch` |
-| `policies/` | three ready-to-install policies: trading desk, payments, procurement |
+| `policies/` | the starter policy (`trading-desk`); payment and procurement packs ship with a paid plan |
 | `examples/` | Python, TypeScript and an MCP client config |
 
 > This repository contains the **client side only**. The decision engine is a
@@ -131,7 +131,7 @@ by design: blocking real traffic deserves a contract.
 ├── mcp-server/          # zero-dependency MCP server (stdio)
 ├── sdk/python/          # stdlib client
 ├── sdk/typescript/      # fetch client
-├── policies/            # JSON Logic policies
+├── policies/            # starter policy (paid packs live in the console)
 └── examples/            # runnable examples + MCP config
 ```
 
