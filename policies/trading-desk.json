@@ -1,0 +1,26 @@
+{
+  "name": "Trading desk limits",
+  "description": "Per-order notional and quantity caps plus a server-side restricted list (facts.watchlist). notional = quantity x price.",
+  "definition": {
+    "rules": [
+      {
+        "id": "watchlist",
+        "reason": "RESTRICTED_TRADER",
+        "message": "Trader on the restrictions list",
+        "denyIf": {"in": [{"var": "trader"}, {"var": "facts.watchlist"}]}
+      },
+      {
+        "id": "max_notional",
+        "reason": "MAX_NOTIONAL",
+        "message": "Notional above the desk limit",
+        "denyIf": {">": [{"var": "notional"}, 50000]}
+      },
+      {
+        "id": "max_quantity",
+        "reason": "MAX_QUANTITY",
+        "message": "Quantity above the desk limit",
+        "denyIf": {">": [{"var": "quantity"}, 100000]}
+      }
+    ]
+  }
+}

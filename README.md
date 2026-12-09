@@ -1,0 +1,148 @@
+# TradeGuard Skill
+
+> **The agent proposes. TradeGuard decides.**
+
+A skill, an MCP server and two SDKs that let an AI agent validate a trade or a
+payment against a **deterministic risk policy** before executing it. The answer
+is `ALLOW` or `DENY`, with a reason code and an audit id.
+
+[![CI](https://github.com/OWNER/tradeguard-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/tradeguard-skill/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+A prompt is not a control. This skill gives your agent a control it can call:
+limits are evaluated in code, every decision is stored, and the agent cannot
+"interpret" a denial away.
+
+## What is in the box
+
+| Piece | What it does |
+|---|---|
+| `SKILL.md` | tells the agent when to call the engine and how to read a denial |
+| `mcp-server/` | MCP tools: `check_trade`, `get_decision`, `usage` |
+| `sdk/python/` | client with the standard library only |
+| `sdk/typescript/` | client with native `fetch` |
+| `policies/` | three ready-to-install policies: trading desk, payments, procurement |
+| `examples/` | Python, TypeScript and an MCP client config |
+
+> This repository contains the **client side only**. The decision engine is a
+> hosted service; it is not part of this repo.
+
+## 60-second quickstart
+
+```bash
+git clone https://github.com/OWNER/tradeguard-skill.git
+cd tradeguard-skill
+
+export TRADEGUARD_URL=https://api.tradeguard.example
+export TRADEGUARD_API_KEY=tg_live_your_key
+
+PYTHONPATH=sdk/python python3 examples/check_trade.py
+```
+
+```
+ALLOW  decisionId=0e3c...  reason=None  quotaRemaining=99
+```
+
+Get a free key (100 decisions, shadow mode) at **https://tradeguard.example**.
+
+## Use it from an MCP client
+
+Copy [`examples/mcp-config.json`](examples/mcp-config.json) into your client and
+fix the paths:
+
+```json
+{
+  "mcpServers": {
+    "tradeguard": {
+      "command": "node",
+      "args": ["/absolute/path/tradeguard-skill/mcp-server/server.mjs"],
+      "env": {
+        "TRADEGUARD_URL": "https://api.tradeguard.example",
+        "TRADEGUARD_API_KEY": "tg_live_your_key"
+      }
+    }
+  }
+}
+```
+
+Tools exposed:
+
+- `tradeguard_check_trade` — validate an order before executing it
+- `tradeguard_get_decision` — fetch the evidence of a past decision
+- `tradeguard_usage` — plan, enforcement mode and remaining quota
+
+## What a decision looks like
+
+```json
+{
+  "decisionId": "0e3c5f1a-...",
+  "decision": "DENY",
+  "wouldDeny": true,
+  "shadow": false,
+  "reasonCode": "MAX_NOTIONAL",
+  "message": "Order above desk limit",
+  "policyVersion": 3,
+  "notional": 15000.00,
+  "quotaRemaining": 998
+}
+```
+
+`DENY` is a **successful API call**, not an error: the agent must not execute.
+
+## Fail closed
+
+| Situation | What the skill does |
+|---|---|
+| Engine returns `DENY` | stop, report `reasonCode` and `decisionId` |
+| Engine unreachable (5xx/timeout) | treat as `DENY`, do not execute |
+| `401` / `403` | stop and ask the operator for a valid key/scope |
+| `429` | stop; the monthly quota is exhausted |
+
+## Plans
+
+| | Free | Starter |
+|---|---|---|
+| Decisions/month | 100 | 10,000 |
+| Mode | shadow only | shadow + enforce |
+| Policies | `trading-desk` | all three |
+| Evidence export | — | CSV + report |
+
+Free lets you see what the agent **would have done**. Enforcing is a paid feature
+by design: blocking real traffic deserves a contract.
+
+## Repository layout
+
+```
+.
+├── SKILL.md
+├── QUICKSTART.md
+├── mcp-server/          # zero-dependency MCP server (stdio)
+├── sdk/python/          # stdlib client
+├── sdk/typescript/      # fetch client
+├── policies/            # JSON Logic policies
+└── examples/            # runnable examples + MCP config
+```
+
+## Development
+
+```bash
+python3 -m compileall -q sdk examples
+node --check mcp-server/server.mjs
+python3 - <<'PY'
+import glob, json
+for f in glob.glob('policies/*.json'):
+    json.load(open(f))
+print('policies ok')
+PY
+```
+
+CI runs the same checks on every push.
+
+## Security
+
+Do not commit API keys. The examples read them from the environment. Report
+vulnerabilities according to [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT for the skill, MCP server, SDKs and examples. See [LICENSE](LICENSE).

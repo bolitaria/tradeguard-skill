@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tradeguard": {
+      "command": "node",
+      "args": ["/ruta/al/kit/mcp-server/server.mjs"],
+      "env": {
+        "TRADEGUARD_URL": "https://api.tradeguard.example",
+        "TRADEGUARD_API_KEY": "tg_live_tu_clave"
+      }
+    }
+  }
+}

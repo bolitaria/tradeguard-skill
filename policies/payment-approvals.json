@@ -1,0 +1,29 @@
+{
+  "name": "Payment approvals",
+  "description": "Amount caps, cooling-off for new payees and a server-side destination allowlist (facts.allowed_countries). Send quantity=1 and price=amount so notional equals the payment amount.",
+  "definition": {
+    "rules": [
+      {
+        "id": "max_amount",
+        "reason": "MAX_AMOUNT",
+        "message": "Payment above the approval limit",
+        "denyIf": {">": [{"var": "notional"}, 10000]}
+      },
+      {
+        "id": "new_payee",
+        "reason": "NEW_PAYEE",
+        "message": "New payee above the cooling-off limit",
+        "denyIf": {"and": [
+          {">": [{"var": "notional"}, 1000]},
+          {"<": [{"var": "context.payee_age_days"}, 30]}
+        ]}
+      },
+      {
+        "id": "country",
+        "reason": "COUNTRY_NOT_ALLOWED",
+        "message": "Destination country not in the server-side allowlist",
+        "denyIf": {"!": {"in": [{"var": "context.country"}, {"var": "facts.allowed_countries"}]}}
+      }
+    ]
+  }
+}

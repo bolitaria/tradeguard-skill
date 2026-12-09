@@ -1,0 +1,13 @@
+{
+  "name": "@tradeguard/mcp-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server exposing TradeGuard pre-trade risk decisions to AI agents",
+  "bin": {
+    "tradeguard-mcp": "./server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
