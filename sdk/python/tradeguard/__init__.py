@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from dataclasses import dataclass
@@ -80,6 +81,11 @@ class TradeGuardClient:
     def __init__(self, base_url: str, api_key: str, timeout: float = 5.0) -> None:
         if not api_key.startswith("tg_live_"):
             raise ValueError("api_key must look like tg_live_...")
+        parsed = urllib.parse.urlparse(base_url)
+        if parsed.scheme not in ("http", "https"):
+            raise ValueError("base_url must use http or https")
+        if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+            raise ValueError("TradeGuard requires HTTPS; plain HTTP is only allowed on localhost")
         self._base = base_url.rstrip("/")
         self._key = api_key
         self._timeout = timeout

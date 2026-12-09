@@ -101,6 +101,15 @@ Tools exposed:
 | `401` / `403` | stop and ask the operator for a valid key/scope |
 | `429` | stop; the monthly quota is exhausted |
 
+## Transport
+
+Production endpoints must use **HTTPS**. Plain `http://` is accepted only for
+`localhost`, `127.0.0.1` and `::1`, where traffic never leaves the machine; the
+SDKs and the MCP server reject any other plaintext URL at construction time.
+
+Terminate TLS at your proxy or ingress and enable HSTS. An API key over plain
+HTTP is a leaked API key.
+
 ## Plans
 
 | | Free | Starter |

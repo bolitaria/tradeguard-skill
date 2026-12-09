@@ -15,7 +15,14 @@
 
 import readline from 'node:readline';
 
-const BASE = (process.env.TRADEGUARD_URL || 'http://localhost:8080').replace(/\/$/, '');
+const RAW_URL = process.env.TRADEGUARD_URL || 'http://localhost:8080';
+const PARSED_URL = new URL(RAW_URL);
+if (PARSED_URL.protocol === 'http:'
+    && !['localhost', '127.0.0.1', '::1'].includes(PARSED_URL.hostname)) {
+  console.error('TRADEGUARD_URL must use HTTPS; plain HTTP is only allowed on localhost');
+  process.exit(1);
+}
+const BASE = RAW_URL.replace(/\/$/, '');
 const KEY = process.env.TRADEGUARD_API_KEY || '';
 const PROTOCOL = '2024-11-05';
 

@@ -50,6 +50,13 @@ export class TradeGuard {
     if (!options.apiKey.startsWith("tg_live_")) {
       throw new Error("apiKey must look like tg_live_...");
     }
+    const parsed = new URL(options.baseUrl);
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error("baseUrl must use http or https");
+    }
+    if (parsed.protocol === "http:" && !["localhost", "127.0.0.1", "::1"].includes(parsed.hostname)) {
+      throw new Error("TradeGuard requires HTTPS; plain HTTP is only allowed on localhost");
+    }
     this.baseUrl = options.baseUrl.replace(/\/$/, "");
     this.apiKey = options.apiKey;
     this.timeoutMs = options.timeoutMs ?? 5000;

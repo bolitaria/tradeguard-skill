@@ -18,6 +18,9 @@ jobs:
       - name: Compile Python
         run: python -m compileall -q sdk examples
 
+      - name: Client tests
+        run: PYTHONPATH=sdk/python python -m unittest discover -s tests -v
+
       - name: Validate policies
         run: |
           python - <<'PY'
