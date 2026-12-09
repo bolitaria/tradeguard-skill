@@ -45,6 +45,9 @@ ALLOW  decisionId=0e3c...  reason=None  quotaRemaining=99
 
 Get a free key (100 decisions, shadow mode) at **https://tradeguard.example**.
 
+> `api.tradeguard.example` and `tradeguard.example` are placeholders. Replace them
+> with your own deployment URL before sharing the repo.
+
 ## Use it from an MCP client
 
 Copy [`examples/mcp-config.json`](examples/mcp-config.json) into your client and
