@@ -1,43 +1,45 @@
-# Quickstart (5 minutos)
+# Quickstart (5 minutes)
 
-## 1. Consigue tu API key
+## 1. Get an API key
 
-Alta en el servicio → recibes una clave `tg_live_...` que se muestra **una sola vez**.
+Sign up at the service and copy the `tg_live_...` key. It is shown **once**.
 
-## 2. Configura el entorno
+## 2. Configure the environment
 
 ```bash
 export TRADEGUARD_URL=https://api.tradeguard.example
-export TRADEGUARD_API_KEY=tg_live_tu_clave
+export TRADEGUARD_API_KEY=tg_live_your_key
 ```
 
-## 3. Prueba el motor
+## 3. Call the engine
 
 ```bash
-python3 examples/check_trade.py
+PYTHONPATH=sdk/python python3 examples/check_trade.py
 ```
 
-Debe imprimir `ALLOW` o `DENY` con `decisionId` y cuota restante.
+It prints `ALLOW` or `DENY` with the `decisionId` and the remaining quota.
 
-## 4. Conecta tu agente por MCP
+## 4. Connect your agent over MCP
 
-Copia `examples/mcp-config.json` en la configuración de tu cliente MCP y ajusta
-la ruta al `server.mjs`. Herramientas disponibles:
+Copy [`examples/mcp-config.json`](examples/mcp-config.json) into your MCP client
+and fix the path to `server.mjs`. Available tools:
 
 - `tradeguard_check_trade`
 - `tradeguard_get_decision`
 - `tradeguard_usage`
 
-## 5. Ajusta tu política
+## 5. Adjust your policy
 
-Tu tenant arranca en modo `SHADOW` con la política `trading-desk` activa: verás
-`wouldDeny` sin bloquear nada.
+Your tenant starts in `SHADOW` mode with the `trading-desk` policy active: you
+will see `wouldDeny` without blocking anything.
 
-Para bloquear de verdad, pasa al plan Starter y cambia el modo a `ENFORCE`. Los
-packs de pago (pagos y compras) se instalan desde la consola, no vienen en este repo.
+To actually block, move to the Starter plan and switch the mode to `ENFORCE`.
+The paid packs (payments and procurement) are installed from the console; they
+are not part of this repository.
 
-## Siguiente paso
+## Next steps
 
-- Revisa la evidencia en el panel o con `GET /v1/audit/export.csv`.
-- Ajusta tus límites en la política, no en el prompt del agente.
-- Si algo no encaja, escribe a soporte con el `decisionId`: no hace falta más.
+- Review the evidence in the console or with `GET /v1/audit/export.csv`.
+- Change your limits in the policy, not in the agent prompt.
+- If something does not fit, contact support with the `decisionId`: that is all
+  they need.

@@ -1,9 +1,9 @@
-# SDK de Python
+# Python SDK
 
-Cliente sin dependencias (solo biblioteca estándar) para la API v1.
+Dependency-free client (standard library only) for the v1 API.
 
 ```bash
-pip install -e sdk/python   # o copia la carpeta tradeguard/ a tu proyecto
+pip install -e sdk/python   # or copy the tradeguard/ folder into your project
 ```
 
 ```python
@@ -22,10 +22,13 @@ decision = client.check_trade(
 )
 
 if not decision.allowed:
-    raise Denied(decision)          # o: decision.require_allowed()
+    raise Denied(decision)          # or: decision.require_allowed()
 print(decision.decision_id, decision.reason_code, decision.quota_remaining)
 ```
 
-Errores tipados: `Unauthorized` (401), `Forbidden` (403), `QuotaExceeded` (429)
-y `TradeGuardError` para el resto. Un `DENY` **no** es un error de transporte:
-se devuelve como `Decision` con `allowed == False`.
+Typed errors: `Unauthorized` (401), `Forbidden` (403), `QuotaExceeded` (429) and
+`TradeGuardError` for everything else. A `DENY` is **not** a transport error: it
+is returned as a `Decision` with `allowed == False`.
+
+The client refuses plain `http://` unless the host is `localhost`, `127.0.0.1`
+or `::1`: an API key over plaintext is a leaked key.

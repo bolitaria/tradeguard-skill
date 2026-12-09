@@ -1,5 +1,5 @@
 /**
- * Ejemplo TypeScript: valida una orden antes de ejecutarla.
+ * TypeScript example: validate an order before executing it.
  *
  *   npm i -D tsx
  *   TRADEGUARD_URL=... TRADEGUARD_API_KEY=... npx tsx examples/agent_demo.ts
@@ -25,11 +25,11 @@ async function main(): Promise<void> {
     console.log(`${decision.decision} decisionId=${decision.decisionId} reason=${decision.reasonCode}`);
 
     if (decision.decision === "DENY") {
-      throw new Error(`Bloqueado por ${decision.reasonCode}: ${decision.message}`);
+      throw new Error(`Blocked by ${decision.reasonCode}: ${decision.message}`);
     }
   } catch (error) {
     if (error instanceof TradeGuardError) {
-      console.error("Fallo de transporte:", error.message);
+      console.error("Transport failure:", error.message);
       process.exit(1);
     }
     throw error;

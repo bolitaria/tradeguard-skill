@@ -1,6 +1,6 @@
-# SDK de TypeScript
+# TypeScript SDK
 
-Sin dependencias: usa `fetch` nativo (Node 18+ o navegador).
+Dependency-free: uses native `fetch` (Node 18+ or the browser).
 
 ```ts
 import { TradeGuard } from "./tradeguard";
@@ -24,5 +24,8 @@ if (decision.decision === "DENY") {
 }
 ```
 
-Los errores HTTP se lanzan como `TradeGuardError` con el `status` original.
-`DENY` es una respuesta válida, no una excepción: fail closed en tu código.
+HTTP errors are thrown as `TradeGuardError` with the original `status`. `DENY` is
+a valid response, not an exception: fail closed in your code.
+
+The client refuses plain `http://` unless the host is `localhost`, `127.0.0.1`
+or `::1`: an API key over plaintext is a leaked key.

@@ -1,34 +1,37 @@
-# Servidor MCP (Model Context Protocol)
+# MCP server (Model Context Protocol)
 
-Expone TradeGuard como herramienta para agentes compatibles con MCP (Claude,
-Cursor, Cline, DSH...). Sin dependencias, transporte stdio con JSON-RPC.
+Exposes TradeGuard as a tool for MCP-compatible agents (Claude, Cursor, Cline,
+DSH...). Zero dependencies, stdio transport with JSON-RPC.
 
-## Herramientas
+## Tools
 
-| Herramienta | Qué hace |
+| Tool | What it does |
 |---|---|
-| `tradeguard_check_trade` | valida una orden y devuelve `ALLOW`/`DENY` + motivo + `decisionId` |
-| `tradeguard_get_decision` | recupera la evidencia de una decisión |
-| `tradeguard_usage` | modo, kill switch y cuota restante |
+| `tradeguard_check_trade` | validates an order and returns `ALLOW`/`DENY` + reason + `decisionId` |
+| `tradeguard_get_decision` | fetches the evidence of a decision |
+| `tradeguard_usage` | mode, kill switch and remaining quota |
 
-## Arranque
+## Run it
 
 ```bash
-TRADEGUARD_URL=http://localhost:8080 \
+TRADEGUARD_URL=https://api.tradeguard.example \
 TRADEGUARD_API_KEY=tg_live_... \
 node mcp-server/server.mjs
 ```
 
-Configuración típica en un cliente MCP:
+`http://localhost:8080` works for local development; any other plaintext URL is
+rejected at startup.
+
+Typical MCP client configuration:
 
 ```json
 {
   "mcpServers": {
     "tradeguard": {
       "command": "node",
-      "args": ["/ruta/al/repo/mcp-server/server.mjs"],
+      "args": ["/absolute/path/to/tradeguard-skill/mcp-server/server.mjs"],
       "env": {
-        "TRADEGUARD_URL": "http://localhost:8080",
+        "TRADEGUARD_URL": "https://api.tradeguard.example",
         "TRADEGUARD_API_KEY": "tg_live_..."
       }
     }
@@ -36,5 +39,5 @@ Configuración típica en un cliente MCP:
 }
 ```
 
-Un `DENY` se devuelve como resultado con `isError: true`, para que el agente no
-lo confunda con un fallo de red y lo trate como bloqueo.
+A `DENY` is returned as a result with `isError: true`, so the agent does not
+mistake it for a network failure and treats it as a block.

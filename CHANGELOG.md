@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- All repository documentation is in English (quickstart, MCP, SDKs, examples).
+- `sdk/python/pyproject.toml` so `pip install -e sdk/python` works.
+
 ## 1.0.1
 
 - The public repository ships only the starter `trading-desk` policy. The payment
