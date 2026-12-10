@@ -46,3 +46,18 @@ configured, so a broken key can never be shown.
 - [ ] Landing form creates a key.
 - [ ] Privacy link resolves.
 - [ ] Only then publish LinkedIn.
+## Verification note
+
+A temporary Cloudflare quick tunnel was used to prove the full path over public
+TLS:
+
+```text
+GET  /actuator/health → 200
+POST /v1/signup       → 201 (workspace + tg_live_...)
+POST /v1/authorize    → ALLOW + evidenceHash
+POST /v1/signup via the /launch/ form → tg_live_...
+```
+
+The tunnel was stopped; it is **not** a durable endpoint and must not be used in
+LinkedIn. It only proves the landing/free-key flow works once the API has a
+permanent HTTPS host and CORS origin.
