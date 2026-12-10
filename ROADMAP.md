@@ -10,7 +10,7 @@ What ships next and why. Dates are intentionally missing; order is the promise.
 - [x] CI, CodeQL and Dependabot
 - [ ] Publish `tradeguard-mcp` on npm
 - [ ] Publish `tradeguard` on PyPI
-- [ ] Live API URL replacing `api.tradeguard.example`
+- [ ] Live API URL replacing `api.tradeguard.clearandfound.com`
 
 ## Next — v1.1
 

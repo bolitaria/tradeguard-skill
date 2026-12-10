@@ -33,7 +33,7 @@ limits are evaluated in code, every decision is stored, and the agent cannot
 git clone https://github.com/bolitaria/tradeguard-skill.git
 cd tradeguard-skill
 
-export TRADEGUARD_URL=https://api.tradeguard.example
+export TRADEGUARD_URL=https://api.tradeguard.clearandfound.com
 export TRADEGUARD_API_KEY=tg_live_your_key
 
 PYTHONPATH=sdk/python python3 examples/check_trade.py
@@ -43,10 +43,7 @@ PYTHONPATH=sdk/python python3 examples/check_trade.py
 ALLOW  decisionId=0e3c...  reason=None  quotaRemaining=99
 ```
 
-Get a free key (100 decisions, shadow mode) at **https://tradeguard.example**.
-
-> `api.tradeguard.example` and `tradeguard.example` are placeholders. Replace them
-> with your own deployment URL before sharing the repo.
+Get a free key (100 decisions, shadow mode) at **https://tradeguard.clearandfound.com**.
 
 ## Use it from an MCP client
 
@@ -60,7 +57,7 @@ fix the paths:
       "command": "node",
       "args": ["/absolute/path/tradeguard-skill/mcp-server/server.mjs"],
       "env": {
-        "TRADEGUARD_URL": "https://api.tradeguard.example",
+        "TRADEGUARD_URL": "https://api.tradeguard.clearandfound.com",
         "TRADEGUARD_API_KEY": "tg_live_your_key"
       }
     }
@@ -125,7 +122,7 @@ by design: blocking real traffic deserves a contract.
 Upgrade from the client with an admin key:
 
 ```bash
-curl -X POST https://api.tradeguard.example/v1/billing/checkout \
+curl -X POST https://api.tradeguard.clearandfound.com/v1/billing/checkout \
   -H "X-API-Key: tg_live_..." -H "Content-Type: application/json" \
   -d '{"plan":"STARTER"}'
 ```

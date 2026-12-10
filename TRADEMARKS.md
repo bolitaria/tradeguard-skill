@@ -22,7 +22,7 @@ trademark rights.
 
 The badge is available in [`docs/brand/powered-by-tradeguard.svg`](docs/brand/powered-by-tradeguard.svg).
 Customers and certified partners may use it in their console, landing page or
-documentation. Anyone else may ask for permission at **hello@tradeguard.example**.
+documentation. Anyone else may ask for permission at **hello@clearandfound.com**.
 
 A paid plan can include a contractual "Powered by TradeGuard" placement in the
 customer's admin console; that is a commercial term, not a license term.

@@ -2,12 +2,12 @@
 
 ## 1. Get an API key
 
-Sign up at the service and copy the `tg_live_...` key. It is shown **once**.
+Sign up at https://tradeguard.clearandfound.com and copy the `tg_live_...` key. It is shown **once**.
 
 ## 2. Configure the environment
 
 ```bash
-export TRADEGUARD_URL=https://api.tradeguard.example
+export TRADEGUARD_URL=https://api.tradeguard.clearandfound.com
 export TRADEGUARD_API_KEY=tg_live_your_key
 ```
 

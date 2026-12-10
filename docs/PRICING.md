@@ -32,7 +32,7 @@ Free is a demo with a real engine, not a free engine.
 With an API key that has the `admin` scope:
 
 ```bash
-curl -X POST https://api.tradeguard.example/v1/billing/checkout \
+curl -X POST https://api.tradeguard.clearandfound.com/v1/billing/checkout \
   -H "X-API-Key: tg_live_..." \
   -H "Content-Type: application/json" \
   -d '{"plan":"STARTER"}'
@@ -44,7 +44,7 @@ webhook; the plan changes without a redeploy.
 Check the current state:
 
 ```bash
-curl https://api.tradeguard.example/v1/billing/status \
+curl https://api.tradeguard.clearandfound.com/v1/billing/status \
   -H "X-API-Key: tg_live_..."
 ```
 
@@ -65,7 +65,7 @@ curl https://api.tradeguard.example/v1/billing/status \
 ## Cancel or change card
 
 ```bash
-curl -X POST https://api.tradeguard.example/v1/billing/portal \
+curl -X POST https://api.tradeguard.clearandfound.com/v1/billing/portal \
   -H "X-API-Key: tg_live_..."
 ```
 

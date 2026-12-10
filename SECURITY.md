@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Email **security@tradeguard.example** with:
+Email **security@clearandfound.com** with:
 
 - a description and the impact you expect,
 - the steps to reproduce (request, headers, payload),

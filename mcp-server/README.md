@@ -14,7 +14,7 @@ DSH...). Zero dependencies, stdio transport with JSON-RPC.
 ## Run it
 
 ```bash
-TRADEGUARD_URL=https://api.tradeguard.example \
+TRADEGUARD_URL=https://api.tradeguard.clearandfound.com \
 TRADEGUARD_API_KEY=tg_live_... \
 node mcp-server/server.mjs
 ```
@@ -31,7 +31,7 @@ Typical MCP client configuration:
       "command": "node",
       "args": ["/absolute/path/to/tradeguard-skill/mcp-server/server.mjs"],
       "env": {
-        "TRADEGUARD_URL": "https://api.tradeguard.example",
+        "TRADEGUARD_URL": "https://api.tradeguard.clearandfound.com",
         "TRADEGUARD_API_KEY": "tg_live_..."
       }
     }

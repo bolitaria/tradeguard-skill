@@ -40,11 +40,22 @@ else
 fi
 
 echo "=== placeholders ==="
-COUNT=$(grep -RIl --exclude-dir=.git 'tradeguard\.example' . | wc -l)
+COUNT=$(grep -RIlE --exclude-dir=.git '[a-z0-9.-]+\.example\.[a-z]{2,}' . | wc -l)
 if [ "$COUNT" -eq 0 ]; then
   ok "no placeholders"
 else
-  warn "$COUNT files still use tradeguard.example"
+  warn "$COUNT files still use a placeholder domain"
+fi
+
+if [ "${CHECK_DNS:-0}" = "1" ]; then
+  echo "=== DNS ==="
+  for host in tradeguard.clearandfound.com api.tradeguard.clearandfound.com; do
+    if getent hosts "$host" >/dev/null 2>&1; then
+      ok "DNS $host"
+    else
+      bad "DNS $host has no record"
+    fi
+  done
 fi
 
 echo "=== npm package ==="

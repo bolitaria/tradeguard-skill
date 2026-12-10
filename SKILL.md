@@ -21,7 +21,7 @@ retrying with different numbers unless the user explicitly asks for a new order.
 
 | Variable | Meaning |
 |---|---|
-| `TRADEGUARD_URL` | Base URL, e.g. `https://risk.example.com` |
+| `TRADEGUARD_URL` | Base URL, e.g. `https://api.tradeguard.clearandfound.com` |
 | `TRADEGUARD_API_KEY` | `tg_live_...` key with the `decisions:write` scope |
 
 Never print, log or store the API key in conversation output.

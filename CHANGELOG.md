@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5
+
+- Production URLs: `tradeguard.clearandfound.com` and
+  `api.tradeguard.clearandfound.com` replace the old placeholder domains.
+- Security and trademark contact addresses point to `clearandfound.com`.
+- The release preflight now passes with no placeholders.
+
 ## 1.0.4
 
 - Adds MCP success-path tests and a release preflight (`scripts/preflight.sh`).
