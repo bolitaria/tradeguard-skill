@@ -10,3 +10,5 @@ keys.json
 .idea/
 .vscode/
 dist/
+sdk/python/build/
+*.egg-info/
