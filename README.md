@@ -112,15 +112,26 @@ HTTP is a leaked API key.
 
 ## Plans
 
-| | Free | Starter |
-|---|---|---|
-| Decisions/month | 100 | 10,000 |
-| Mode | shadow only | shadow + enforce |
-| Policies | `trading-desk` | all three |
-| Evidence export | — | CSV + report |
+| | Free | Starter — €49 | Pro — €199 | Enterprise |
+|---|---|---|---|---|
+| Decisions/month | 100 | 10,000 | 100,000 | 2,000,000 |
+| Mode | shadow only | shadow + enforce | shadow + enforce | shadow + enforce |
+| Policies | `trading-desk` | all three | all three | custom |
+| Evidence export | — | CSV + report | CSV + report | CSV + report |
 
 Free lets you see what the agent **would have done**. Enforcing is a paid feature
 by design: blocking real traffic deserves a contract.
+
+Upgrade from the client with an admin key:
+
+```bash
+curl -X POST https://api.tradeguard.example/v1/billing/checkout \
+  -H "X-API-Key: tg_live_..." -H "Content-Type: application/json" \
+  -d '{"plan":"STARTER"}'
+```
+
+`GET /v1/billing/status` returns the current plan, quota and mode. The full
+matrix, the portal and the FAQ live in [docs/PRICING.md](docs/PRICING.md).
 
 ## Repository layout
 

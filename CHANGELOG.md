@@ -1,14 +1,14 @@
 # Changelog
 
-## 1.0.2
-
-- All repository documentation is in English (quickstart, MCP, SDKs, examples).
-- `sdk/python/pyproject.toml` so `pip install -e sdk/python` works.
-
 ## 1.0.1
 
-- The public repository ships only the starter `trading-desk` policy. The payment
+- The public repository ships only the starter `trading-desk` policy; the payment
   and procurement packs are installed from the console with a paid plan.
+- All repository documentation is in English.
+- `sdk/python/pyproject.toml` and the npm metadata make both packages publishable.
+- Release workflow builds the ZIP, `SHA256SUMS`, the npm tarball and the Python
+  wheel and sdist, and creates the GitHub release.
+- `docs/PRICING.md`: free vs paid matrix, upgrade, portal and FAQ.
 
 ## 1.0.0
 
