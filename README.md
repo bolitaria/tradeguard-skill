@@ -50,6 +50,15 @@ ALLOW  decisionId=...  evidenceHash=...  review=false
 An invalid key returns `401`. No quota returns `429`. `DENY` and `REVIEW` are
 **business answers**, not transport errors: do not execute.
 
+## Get access
+
+The hosted free key is **invite-only** while the public endpoint is being
+restored. Open a beta request in the repository:
+
+https://github.com/bolitaria/tradeguard-skill/issues/new?title=Beta%20access%20request
+
+For local development, point `TRADEGUARD_URL` at your own engine.
+
 ## Use it from an MCP client
 
 ```json
