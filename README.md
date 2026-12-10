@@ -99,7 +99,7 @@ Tools exposed:
 | Engine returns `DENY` | stop, report `reasonCode` and `decisionId` |
 | Engine unreachable (5xx/timeout) | treat as `DENY`, do not execute |
 | `401` / `403` | stop and ask the operator for a valid key/scope |
-| `429` | stop; the monthly quota is exhausted |
+| `429` | stop; the MCP returns an upgrade/payment link |
 
 ## Transport
 

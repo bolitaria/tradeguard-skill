@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.3
+
+- MCP errors now carry a stable code (`QUOTA_EXCEEDED`, `RATE_LIMITED`,
+  `UNAUTHORIZED`, `FORBIDDEN`, `ENGINE_UNAVAILABLE`) instead of a duplicated
+  prefix.
+- On `QUOTA_EXCEEDED` the MCP server creates a Stripe Checkout session and
+  returns the payment link to the agent; if billing is disabled it links to the
+  pricing page.
+- The MCP `serverInfo.version` is read from `package.json`.
+- Python and TypeScript SDKs distinguish a quota exhaustion from a rate limit,
+  expose `retry_after` / `retryAfterMs`, and type `notional` as a number.
+
 ## 1.0.2
 
 - License: Apache 2.0, with an explicit patent grant and NOTICE attribution

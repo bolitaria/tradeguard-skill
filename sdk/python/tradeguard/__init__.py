@@ -27,6 +27,7 @@ __all__ = [
     "Unauthorized",
     "Forbidden",
     "QuotaExceeded",
+    "RateLimited",
     "Denied",
 ]
 
@@ -47,6 +48,14 @@ class QuotaExceeded(TradeGuardError):
     """Monthly decision quota exhausted."""
 
 
+class RateLimited(TradeGuardError):
+    """Too many requests, not a quota exhaustion."""
+
+    def __init__(self, message: str, retry_after: Optional[float] = None) -> None:
+        super().__init__(message)
+        self.retry_after = retry_after
+
+
 class Denied(TradeGuardError):
     """Convenience exception raised by require_allowed()."""
 
@@ -64,7 +73,7 @@ class Decision:
     reason_code: Optional[str]
     message: Optional[str]
     policy_version: Optional[int]
-    notional: str
+    notional: Optional[float]
     quota_remaining: int
 
     @property
@@ -119,7 +128,7 @@ class TradeGuardClient:
             reason_code=body.get("reasonCode"),
             message=body.get("message"),
             policy_version=body.get("policyVersion"),
-            notional=str(body.get("notional", "")),
+            notional=float(body["notional"]) if body.get("notional") is not None else None,
             quota_remaining=int(body.get("quotaRemaining", 0)),
         )
 
@@ -147,13 +156,26 @@ class TradeGuardClient:
             with urllib.request.urlopen(request, timeout=self._timeout) as response:
                 return json.loads(response.read() or b"{}")
         except urllib.error.HTTPError as error:
-            body = error.read().decode("utf-8", "replace")
+            raw = error.read().decode("utf-8", "replace")
+            try:
+                body = json.loads(raw) if raw else {}
+            except ValueError:
+                body = {}
+            details = body.get("details")
+            if isinstance(details, list) and details:
+                message = str(details[0])
+            else:
+                message = str(body.get("message") or body.get("error") or raw)
             if error.code == 401:
-                raise Unauthorized(body) from error
+                raise Unauthorized(message) from error
             if error.code == 403:
-                raise Forbidden(body) from error
+                raise Forbidden(message) from error
             if error.code == 429:
-                raise QuotaExceeded(body) from error
-            raise TradeGuardError(f"HTTP {error.code}: {body}") from error
+                combined = f"{body.get('code', '')} {body.get('error', '')} {message}".lower()
+                if "quota" in combined:
+                    raise QuotaExceeded(message) from error
+                retry = error.headers.get("Retry-After") if error.headers else None
+                raise RateLimited(message, retry_after=float(retry) if retry else None) from error
+            raise TradeGuardError(f"HTTP {error.code}: {message}") from error
         except urllib.error.URLError as error:
             raise TradeGuardError(f"Cannot reach TradeGuard: {error.reason}") from error

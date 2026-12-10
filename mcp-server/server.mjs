@@ -14,6 +14,9 @@
 'use strict';
 
 import readline from 'node:readline';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 
 const RAW_URL = process.env.TRADEGUARD_URL || 'http://localhost:8080';
 const PARSED_URL = new URL(RAW_URL);
@@ -25,6 +28,10 @@ if (PARSED_URL.protocol === 'http:'
 const BASE = RAW_URL.replace(/\/$/, '');
 const KEY = process.env.TRADEGUARD_API_KEY || '';
 const PROTOCOL = '2024-11-05';
+const PKG = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'package.json'), 'utf8'));
+const VERSION = PKG.version;
+const UPGRADE_URL = process.env.TRADEGUARD_UPGRADE_URL || '';
+const PRICING_URL = 'https://github.com/bolitaria/tradeguard-skill/blob/main/docs/PRICING.md';
 
 const TOOLS = [
   {
@@ -81,10 +88,58 @@ async function api(path, options = {}) {
     body = { raw: text };
   }
   if (!response.ok) {
-    const reason = body && (body.error || body.message) ? `${body.error}: ${JSON.stringify(body.details || body.message)}` : `HTTP ${response.status}`;
-    throw new Error(`TradeGuard ${response.status} - ${reason}`);
+    const error = new Error((body && (body.message || body.error)) || `HTTP ${response.status}`);
+    error.status = response.status;
+    error.code = (body && body.code) || '';
+    error.details = body && body.details;
+    error.retryAfter = response.headers.get('Retry-After');
+    throw error;
   }
   return body;
+}
+
+function classifyError(error) {
+  if (error.code) return error.code;
+  if (!error.status) return 'ENGINE_UNREACHABLE';
+  if (error.status === 401) return 'UNAUTHORIZED';
+  if (error.status === 403) return 'FORBIDDEN';
+  if (error.status === 429) {
+    const text = `${error.message || ''} ${JSON.stringify(error.details || '')}`.toLowerCase();
+    return text.includes('quota') ? 'QUOTA_EXCEEDED' : 'RATE_LIMITED';
+  }
+  if (error.status >= 500) return 'ENGINE_UNAVAILABLE';
+  return 'ENGINE_ERROR';
+}
+
+async function upgradeLink() {
+  if (UPGRADE_URL) return UPGRADE_URL;
+  try {
+    const session = await api('/v1/billing/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ plan: 'STARTER' })
+    });
+    return session && session.url ? session.url : PRICING_URL;
+  } catch (error) {
+    return PRICING_URL;
+  }
+}
+
+async function describeToolError(error) {
+  const code = classifyError(error);
+  const detail = Array.isArray(error.details) && error.details.length
+    ? String(error.details[0])
+    : (error.message || 'unknown error');
+  if (code === 'QUOTA_EXCEEDED') {
+    const url = await upgradeLink();
+    return `QUOTA_EXCEEDED: ${detail}. Upgrade: ${url}`;
+  }
+  if (code === 'RATE_LIMITED') {
+    return `RATE_LIMITED: ${detail}. Retry after ${error.retryAfter || 'a few'} seconds.`;
+  }
+  if (code === 'UNAUTHORIZED') return `UNAUTHORIZED: ${detail}. Check TRADEGUARD_API_KEY.`;
+  if (code === 'FORBIDDEN') return `FORBIDDEN: ${detail}. The key lacks the required scope.`;
+  if (code === 'ENGINE_UNAVAILABLE') return `ENGINE_UNAVAILABLE: ${detail}. Do not execute; retry later.`;
+  return `${code}: ${detail}`;
 }
 
 async function callTool(name, args) {
@@ -144,7 +199,7 @@ async function handle(message) {
       result: {
         protocolVersion: PROTOCOL,
         capabilities: { tools: {} },
-        serverInfo: { name: 'tradeguard-mcp', version: '1.0.0' }
+        serverInfo: { name: 'tradeguard-mcp', version: VERSION }
       }
     });
     return;
@@ -165,11 +220,12 @@ async function handle(message) {
       const result = await callTool(params && params.name, (params && params.arguments) || {});
       send({ jsonrpc: '2.0', id, result });
     } catch (error) {
+      const text = await describeToolError(error);
       send({
         jsonrpc: '2.0',
         id,
         result: {
-          content: [{ type: 'text', text: 'TradeGuard error: ' + error.message }],
+          content: [{ type: 'text', text }],
           isError: true
         }
       });
