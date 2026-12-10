@@ -46,11 +46,13 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           body: |
-            ## TradeGuard skill 1.0.0
+            ## TradeGuard skill ${{ github.ref_name }}
 
             - Agent skill, MCP server and dependency-free Python/TypeScript SDKs.
             - HTTPS-only clients: plain HTTP is rejected outside localhost.
             - Starter `trading-desk` policy; paid packs live in the console.
+            - Free and paid paths: 100 shadow decisions free, upgrade through
+              Stripe Checkout; `docs/PRICING.md` has the matrix and the FAQ.
             - Verified with CI, CodeQL and Dependabot.
 
             ## Install
