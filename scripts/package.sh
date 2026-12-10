@@ -7,8 +7,8 @@ VERSION=$(tr -d '[:space:]' < VERSION)
 DIST=dist
 NAME="tradeguard-skill-${VERSION}"
 
-rm -rf "$DIST"
 mkdir -p "$DIST"
+rm -f "$DIST/$NAME.zip" "$DIST/SHA256SUMS"
 
 python3 - "$VERSION" "$DIST" "$NAME" <<'PY'
 import hashlib

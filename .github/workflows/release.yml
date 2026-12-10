@@ -45,7 +45,23 @@ jobs:
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          body: |
+            ## TradeGuard skill 1.0.0
+
+            - Agent skill, MCP server and dependency-free Python/TypeScript SDKs.
+            - HTTPS-only clients: plain HTTP is rejected outside localhost.
+            - Starter `trading-desk` policy; paid packs live in the console.
+            - Verified with CI, CodeQL and Dependabot.
+
+            ## Install
+
+            ```bash
+            git clone https://github.com/bolitaria/tradeguard-skill.git
+            ```
+
+            Or download the ZIP below. `SHA256SUMS` covers the bundle.
+
+            The hosted engine is required: this repository is the client.
           files: |
             dist/tradeguard-skill-*.zip
             dist/SHA256SUMS
