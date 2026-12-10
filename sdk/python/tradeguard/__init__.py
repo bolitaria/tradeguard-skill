@@ -1,0 +1,159 @@
+"""TradeGuard Python SDK: deterministic pre-trade checks for agents.
+
+Standard library only. Python 3.9+.
+
+    from tradeguard import TradeGuardClient, Denied
+
+    client = TradeGuardClient(base_url="http://localhost:8080", api_key=os.environ["TRADEGUARD_API_KEY"])
+    decision = client.check_trade(symbol="AAPL", quantity=100, price=150, trader="trader1")
+    if not decision.allowed:
+        print(decision.reason_code, decision.message)
+"""
+
+from __future__ import annotations
+
+import json
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, Mapping, Optional
+
+__all__ = [
+    "TradeGuardClient",
+    "Decision",
+    "TradeGuardError",
+    "Unauthorized",
+    "Forbidden",
+    "QuotaExceeded",
+    "Denied",
+]
+
+
+class TradeGuardError(RuntimeError):
+    """Base error for transport and API failures."""
+
+
+class Unauthorized(TradeGuardError):
+    """Missing, invalid or revoked API key."""
+
+
+class Forbidden(TradeGuardError):
+    """The key lacks the required scope."""
+
+
+class QuotaExceeded(TradeGuardError):
+    """Monthly decision quota exhausted."""
+
+
+class Denied(TradeGuardError):
+    """Convenience exception raised by require_allowed()."""
+
+    def __init__(self, decision: "Decision") -> None:
+        super().__init__(f"{decision.reason_code}: {decision.message}")
+        self.decision = decision
+
+
+@dataclass(frozen=True)
+class Decision:
+    decision_id: str
+    decision: str
+    would_deny: bool
+    shadow: bool
+    reason_code: Optional[str]
+    message: Optional[str]
+    policy_version: Optional[int]
+    notional: str
+    quota_remaining: int
+
+    @property
+    def allowed(self) -> bool:
+        return self.decision == "ALLOW"
+
+    def require_allowed(self) -> "Decision":
+        if not self.allowed:
+            raise Denied(self)
+        return self
+
+
+class TradeGuardClient:
+    def __init__(self, base_url: str, api_key: str, timeout: float = 5.0) -> None:
+        if not api_key.startswith("tg_live_"):
+            raise ValueError("api_key must look like tg_live_...")
+        parsed = urllib.parse.urlparse(base_url)
+        if parsed.scheme not in ("http", "https"):
+            raise ValueError("base_url must use http or https")
+        if parsed.scheme == "http" and parsed.hostname not in ("localhost", "127.0.0.1", "::1"):
+            raise ValueError("TradeGuard requires HTTPS; plain HTTP is only allowed on localhost")
+        self._base = base_url.rstrip("/")
+        self._key = api_key
+        self._timeout = timeout
+
+    def check_trade(
+        self,
+        *,
+        symbol: str,
+        quantity: float,
+        price: float,
+        trader: str,
+        side: str = "BUY",
+        context: Optional[Mapping[str, Any]] = None,
+        idempotency_key: Optional[str] = None,
+    ) -> Decision:
+        payload = {
+            "symbol": symbol.upper(),
+            "side": side,
+            "quantity": quantity,
+            "price": price,
+            "trader": trader,
+            "context": dict(context or {}),
+        }
+        headers = {"Idempotency-Key": idempotency_key} if idempotency_key else None
+        body = self._request("POST", "/v1/decisions", payload, headers)
+        return Decision(
+            decision_id=body["decisionId"],
+            decision=body["decision"],
+            would_deny=body.get("wouldDeny", False),
+            shadow=body.get("shadow", False),
+            reason_code=body.get("reasonCode"),
+            message=body.get("message"),
+            policy_version=body.get("policyVersion"),
+            notional=str(body.get("notional", "")),
+            quota_remaining=int(body.get("quotaRemaining", 0)),
+        )
+
+    def get_decision(self, decision_id: str) -> Dict[str, Any]:
+        return self._request("GET", f"/v1/decisions/{decision_id}")
+
+    def usage(self) -> Dict[str, Any]:
+        return self._request("GET", "/v1/tenant/usage")
+
+    def new_idempotency_key(self) -> str:
+        return str(uuid.uuid4())
+
+    def _request(
+        self,
+        method: str,
+        path: str,
+        payload: Optional[Mapping[str, Any]] = None,
+        extra_headers: Optional[Mapping[str, str]] = None,
+    ) -> Dict[str, Any]:
+        data = json.dumps(payload).encode() if payload is not None else None
+        headers = {"Content-Type": "application/json", "X-API-Key": self._key}
+        headers.update(extra_headers or {})
+        request = urllib.request.Request(self._base + path, data=data, headers=headers, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout) as response:
+                return json.loads(response.read() or b"{}")
+        except urllib.error.HTTPError as error:
+            body = error.read().decode("utf-8", "replace")
+            if error.code == 401:
+                raise Unauthorized(body) from error
+            if error.code == 403:
+                raise Forbidden(body) from error
+            if error.code == 429:
+                raise QuotaExceeded(body) from error
+            raise TradeGuardError(f"HTTP {error.code}: {body}") from error
+        except urllib.error.URLError as error:
+            raise TradeGuardError(f"Cannot reach TradeGuard: {error.reason}") from error

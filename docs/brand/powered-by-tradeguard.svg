@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="64" viewBox="0 0 260 64" role="img" aria-label="Powered by TradeGuard">
+  <rect width="260" height="64" rx="12" fill="#0B1220"/>
+  <rect x="1" y="1" width="258" height="62" rx="11" fill="none" stroke="#1F2937"/>
+  <text x="20" y="27" font-family="Segoe UI, Inter, sans-serif" font-size="13" fill="#94A3B8">POWERED BY</text>
+  <text x="20" y="49" font-family="Segoe UI, Inter, sans-serif" font-size="21" font-weight="600" fill="#F8FAFC">Trade<tspan fill="#3B82F6">Guard</tspan></text>
+  <circle cx="232" cy="32" r="10" fill="#3B82F6" opacity="0.15"/>
+  <path d="M227 32l4 4 7-8" fill="none" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

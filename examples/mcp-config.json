@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "tradeguard": {
+      "command": "node",
+      "args": ["/absolute/path/to/tradeguard-skill/mcp-server/server.mjs"],
+      "env": {
+        "TRADEGUARD_URL": "https://api.tradeguard.example",
+        "TRADEGUARD_API_KEY": "tg_live_your_key"
+      }
+    }
+  }
+}

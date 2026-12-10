@@ -1,0 +1,26 @@
+# Changelog
+
+## 1.0.2
+
+- License: Apache 2.0, with an explicit patent grant and NOTICE attribution
+  when the client is redistributed.
+- Trademark policy for the TradeGuard name and logo, plus a "Powered by
+  TradeGuard" badge for customers and partners.
+
+## 1.0.1
+
+- The public repository ships only the starter `trading-desk` policy; the payment
+  and procurement packs are installed from the console with a paid plan.
+- All repository documentation is in English.
+- `sdk/python/pyproject.toml` and the npm metadata make both packages publishable.
+- Release workflow builds the ZIP, `SHA256SUMS`, the npm tarball and the Python
+  wheel and sdist, and creates the GitHub release.
+- `docs/PRICING.md`: free vs paid matrix, upgrade, portal and FAQ.
+
+## 1.0.0
+
+- `SKILL.md` for agents: when to call the engine, how to read a denial, fail closed.
+- MCP server with `check_trade`, `get_decision` and `usage`.
+- Python and TypeScript SDKs without dependencies.
+- Three policy packs: trading desk, payment approvals, procurement.
+- Examples and CI that validates policies, Python and the MCP server.
