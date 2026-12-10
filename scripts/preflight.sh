@@ -47,15 +47,18 @@ else
   warn "$COUNT files still use a placeholder domain"
 fi
 
-if [ "${CHECK_DNS:-0}" = "1" ]; then
-  echo "=== DNS ==="
-  for host in tradeguard.clearandfound.com api.tradeguard.clearandfound.com; do
-    if getent hosts "$host" >/dev/null 2>&1; then
-      ok "DNS $host"
-    else
-      bad "DNS $host has no record"
-    fi
-  done
+if [ "${CHECK_LIVE:-0}" = "1" ]; then
+  echo "=== live endpoints ==="
+  if curl -fsS --max-time 8 https://api.tradeguard.clearandfound.com/actuator/health 2>/dev/null | grep -q '"status":"UP"'; then
+    ok "API health is UP"
+  else
+    bad "API health is not reachable or not UP"
+  fi
+  if curl -fsS --max-time 8 https://tradeguard.clearandfound.com 2>/dev/null | grep -qi "TradeGuard"; then
+    ok "landing serves TradeGuard"
+  else
+    bad "landing is not the TradeGuard page"
+  fi
 fi
 
 echo "=== npm package ==="
