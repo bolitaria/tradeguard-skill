@@ -1,7 +1,8 @@
 'use strict';
 // Set this to the hosted engine base URL (https) when it is live. Empty = demo only.
 const params = new URLSearchParams(window.location.search);
-const API = params.get('api') || window.TRADEGUARD_API_URL || '';
+const sameOrigin = location.pathname.startsWith('/launch/') || location.pathname.startsWith('/site/');
+const API = params.get('api') || window.TRADEGUARD_API_URL || (sameOrigin ? location.origin : '');
 const status = document.getElementById('apiStatus');
 const output = document.getElementById('demoOutput');
 const result = document.getElementById('signupResult');
