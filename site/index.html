@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeGuard — the agent proposes. TradeGuard decides.</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="/">TradeGuard</a>
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#demo">Demo</a>
+    <a href="#access">Free key</a>
+    <a href="https://github.com/bolitaria/tradeguard-skill">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <p class="eyebrow">Deterministic authorization for AI agents</p>
+  <h1>The agent proposes.<br><span>TradeGuard decides.</span></h1>
+  <p class="lead">A prompt is not a control. Authorize a trade or a payment in code,
+  with <strong>ALLOW</strong>, <strong>DENY</strong> or <strong>REVIEW</strong>,
+  a reason code and verifiable evidence.</p>
+  <div class="cta">
+    <a class="button primary" href="#access">Get a free key</a>
+    <a class="button" href="https://github.com/bolitaria/tradeguard-skill">Get the skill</a>
+  </div>
+  <p class="small" id="apiStatus">Checking the engine…</p>
+</section>
+
+<section id="how" class="split">
+  <div>
+    <h2>Before the money moves</h2>
+    <ol class="steps">
+      <li><b>Agent proposes</b><span>trade, payment, refund, procurement.</span></li>
+      <li><b>Policy evaluates</b><span>limits, counterparty, velocity, approvals.</span></li>
+      <li><b>Human reviews</b><span>only when the policy says REVIEW.</span></li>
+      <li><b>Evidence stays</b><span>decision id, reason, hash.</span></li>
+    </ol>
+  </div>
+  <pre class="code"><code>POST /v1/authorize
+X-API-Key: tg_live_...
+
+{
+  "action": "PAYMENT",
+  "agentId": "procurement-agent",
+  "amount": 500,
+  "currency": "EUR",
+  "counterparty": "vendor-1"
+}
+
+→ outcome: "REVIEW"
+  reasonCode: "PAY_LIMIT"
+  approvalId: 42
+  evidenceHash: "64 hex"</code></pre>
+</section>
+
+<section id="demo" class="demo">
+  <h2>Try the three outcomes</h2>
+  <p class="muted">A live engine returns one of these. REVIEW is not an error: it stops the agent and asks a human.</p>
+  <div class="cards">
+    <article class="card allow"><h3>ALLOW</h3><p>Execute. Keep the decision id.</p></article>
+    <article class="card review"><h3>REVIEW</h3><p>Do not execute. A human must approve.</p></article>
+    <article class="card deny"><h3>DENY</h3><p>Do not execute. Report the reason.</p></article>
+  </div>
+  <button id="demoButton" class="button primary" type="button">Run a demo authorization</button>
+  <pre id="demoOutput" class="output">No call yet.</pre>
+</section>
+
+<section id="access" class="access">
+  <div>
+    <h2>Free key</h2>
+    <p>100 decisions/month · shadow mode · 1 policy · 7 days of evidence.
+    The free key lets your agent see what it <em>would</em> have done. Enforcement is paid.</p>
+    <p class="small">Hosted signup is enabled when <code>TRADEGUARD_API_URL</code> is configured.
+    For local development, run the engine at <code>http://localhost:8080</code>.</p>
+  </div>
+  <form id="signupForm">
+    <label for="org">Organization</label>
+    <input id="org" required maxlength="80" placeholder="Acme">
+    <label for="slug">Workspace slug</label>
+    <input id="slug" required pattern="[a-z0-9-]{3,40}" placeholder="acme">
+    <label for="user">Username</label>
+    <input id="user" required value="owner">
+    <label for="pass">Password</label>
+    <input id="pass" type="password" required minlength="12">
+    <button class="button primary" type="submit">Create free workspace</button>
+    <p id="signupResult" class="small" role="status"></p>
+  </form>
+</section>
+
+<section class="privacy">
+  <h2>Privacy</h2>
+  <p>TradeGuard stores the authorization request, the decision, the reason and the
+  evidence hash. It never needs your broker password or card number. API keys are
+  stored hashed and shown once. The free tier retains evidence for 7 days. See the
+  <a href="https://github.com/bolitaria/tradeguard-skill/blob/main/docs/PRIVACY.md">privacy note</a>.</p>
+</section>
+</main>
+
+<footer>
+  <span>TradeGuard</span>
+  <a href="https://github.com/bolitaria/tradeguard-skill">GitHub</a>
+  <a href="https://github.com/bolitaria/tradeguard-skill/blob/main/docs/PRIVACY.md">Privacy</a>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

@@ -52,6 +52,29 @@ const TOOLS = [
     }
   },
   {
+    name: 'tradeguard_authorize',
+    description: 'Authorize a trade OR payment before executing it. Returns ALLOW, DENY or REVIEW, with a reason code, evidence hash and evidence reference. REVIEW means a human approval is required; do not execute.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['TRADE', 'PAYMENT'] },
+        agentId: { type: 'string' },
+        amount: { type: 'number', exclusiveMinimum: 0 },
+        currency: { type: 'string', description: 'ISO 4217, e.g. EUR' },
+        counterparty: { type: 'string' },
+        symbol: { type: 'string', description: 'Uppercase ticker for TRADE' },
+        side: { type: 'string', enum: ['BUY', 'SELL'] },
+        quantity: { type: 'number', exclusiveMinimum: 0 },
+        price: { type: 'number', exclusiveMinimum: 0 },
+        trader: { type: 'string' },
+        context: { type: 'object' },
+        idempotencyKey: { type: 'string' },
+        approvalId: { type: 'integer' }
+      },
+      required: ['action']
+    }
+  },
+  {
     name: 'tradeguard_get_decision',
     description: 'Fetch the stored evidence of a previous decision by its decisionId.',
     inputSchema: {
@@ -174,6 +197,54 @@ async function callTool(name, args) {
         }, null, 2)
       }],
       isError: decision.decision === 'DENY'
+    };
+  }
+
+  if (name === 'tradeguard_authorize') {
+    const payload = {
+      action: String(args.action || '').toUpperCase(),
+      agentId: args.agentId,
+      amount: args.amount,
+      currency: args.currency ? String(args.currency).toUpperCase() : undefined,
+      counterparty: args.counterparty,
+      symbol: args.symbol ? String(args.symbol).toUpperCase() : undefined,
+      side: args.side || 'BUY',
+      quantity: args.quantity,
+      price: args.price,
+      trader: args.trader,
+      context: args.context || {},
+      approvalId: args.approvalId
+    };
+    for (const key of Object.keys(payload)) {
+      if (payload[key] === undefined) delete payload[key];
+    }
+    const headers = args.idempotencyKey ? { 'Idempotency-Key': args.idempotencyKey } : {};
+    const authorization = await api('/v1/authorize', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload)
+    });
+    return {
+      content: [{
+        type: 'text',
+        text: JSON.stringify({
+          decisionId: authorization.decisionId,
+          action: authorization.action,
+          outcome: authorization.outcome,
+          allowed: authorization.allowed,
+          reviewRequired: authorization.reviewRequired,
+          reasonCode: authorization.reasonCode,
+          message: authorization.message,
+          policyVersion: authorization.policyVersion,
+          amount: authorization.amount,
+          currency: authorization.currency,
+          evidenceHash: authorization.evidenceHash,
+          evidenceRef: authorization.evidenceRef,
+          approvalId: authorization.approvalId,
+          quotaRemaining: authorization.quotaRemaining
+        }, null, 2)
+      }],
+      isError: authorization.outcome !== 'ALLOW'
     };
   }
 

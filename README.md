@@ -2,9 +2,10 @@
 
 > **The agent proposes. TradeGuard decides.**
 
-A skill, an MCP server and two SDKs that let an AI agent validate a trade or a
-payment against a **deterministic risk policy** before executing it. The answer
-is `ALLOW` or `DENY`, with a reason code and an audit id.
+A skill, an MCP server and two SDKs that let an AI agent authorize a **trade or a
+payment** against a deterministic risk policy before executing it. The answer is
+`ALLOW`, `DENY` or `REVIEW`, with a reason code, an approval id and verifiable
+evidence.
 
 [![CI](https://github.com/bolitaria/tradeguard-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/bolitaria/tradeguard-skill/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
@@ -17,38 +18,39 @@ limits are evaluated in code, every decision is stored, and the agent cannot
 
 | Piece | What it does |
 |---|---|
-| `SKILL.md` | tells the agent when to call the engine and how to read a denial |
-| `mcp-server/` | MCP tools: `check_trade`, `get_decision`, `usage` |
-| `sdk/python/` | client with the standard library only |
-| `sdk/typescript/` | client with native `fetch` |
-| `policies/` | the starter policy (`trading-desk`); payment and procurement packs ship with a paid plan |
-| `examples/` | Python, TypeScript and an MCP client config |
+| `SKILL.md` | tells the agent when to call `/v1/authorize` and how to handle `ALLOW`/`DENY`/`REVIEW` |
+| `mcp-server/` | MCP tools: `authorize`, `check_trade`, `get_decision`, `usage` |
+| `sdk/python/` | stdlib client, including `authorize()` |
+| `sdk/typescript/` | native `fetch` client, including `authorize()` |
+| `policies/` | starter `trading-desk` policy |
+| `examples/` | Python, TypeScript and MCP config |
 
 > This repository contains the **client side only**. The decision engine is a
 > hosted service; it is not part of this repo.
 
 ## 60-second quickstart
 
+Your operator gives you a base URL and a `tg_live_...` key. For local
+development, run the engine at `http://localhost:8080`.
+
 ```bash
 git clone https://github.com/bolitaria/tradeguard-skill.git
 cd tradeguard-skill
 
-export TRADEGUARD_URL=https://api.tradeguard.clearandfound.com
+export TRADEGUARD_URL=http://localhost:8080
 export TRADEGUARD_API_KEY=tg_live_your_key
 
-PYTHONPATH=sdk/python python3 examples/check_trade.py
+PYTHONPATH=sdk/python python3 examples/authorize.py
 ```
 
 ```
-ALLOW  decisionId=0e3c...  reason=None  quotaRemaining=99
+ALLOW  decisionId=...  evidenceHash=...  review=false
 ```
 
-Get a free key (100 decisions, shadow mode) at **https://tradeguard.clearandfound.com**.
+An invalid key returns `401`. No quota returns `429`. `DENY` and `REVIEW` are
+**business answers**, not transport errors: do not execute.
 
 ## Use it from an MCP client
-
-Copy [`examples/mcp-config.json`](examples/mcp-config.json) into your client and
-fix the paths:
 
 ```json
 {
@@ -57,7 +59,7 @@ fix the paths:
       "command": "node",
       "args": ["/absolute/path/tradeguard-skill/mcp-server/server.mjs"],
       "env": {
-        "TRADEGUARD_URL": "https://api.tradeguard.clearandfound.com",
+        "TRADEGUARD_URL": "http://localhost:8080",
         "TRADEGUARD_API_KEY": "tg_live_your_key"
       }
     }
@@ -65,47 +67,53 @@ fix the paths:
 }
 ```
 
-Tools exposed:
+Tools:
 
-- `tradeguard_check_trade` — validate an order before executing it
-- `tradeguard_get_decision` — fetch the evidence of a past decision
-- `tradeguard_usage` — plan, enforcement mode and remaining quota
+- `tradeguard_authorize` — trade or payment; returns `ALLOW`/`DENY`/`REVIEW` and evidence
+- `tradeguard_check_trade` — legacy trade-only check
+- `tradeguard_get_decision` — fetch stored evidence
+- `tradeguard_usage` — plan, mode and quota
 
-## What a decision looks like
+## What an authorization looks like
 
 ```json
 {
   "decisionId": "0e3c5f1a-...",
-  "decision": "DENY",
-  "wouldDeny": true,
-  "shadow": false,
-  "reasonCode": "MAX_NOTIONAL",
-  "message": "Order above desk limit",
+  "action": "PAYMENT",
+  "outcome": "REVIEW",
+  "allowed": false,
+  "reviewRequired": true,
+  "reasonCode": "PAY_LIMIT",
   "policyVersion": 3,
-  "notional": 15000.00,
+  "amount": 500,
+  "currency": "EUR",
+  "evidenceHash": "64 hex chars",
+  "evidenceRef": "/v1/decisions/0e3c5f1a-...",
+  "approvalId": 42,
   "quotaRemaining": 998
 }
 ```
 
-`DENY` is a **successful API call**, not an error: the agent must not execute.
+`REVIEW` means: do not execute; a human approval is required. `DENY` means: do
+not execute; no approval. `ALLOW` means: execute and keep the evidence.
 
 ## Fail closed
 
 | Situation | What the skill does |
 |---|---|
-| Engine returns `DENY` | stop, report `reasonCode` and `decisionId` |
+| `DENY` / `REVIEW` | stop, report the reason and approval id |
 | Engine unreachable (5xx/timeout) | treat as `DENY`, do not execute |
 | `401` / `403` | stop and ask the operator for a valid key/scope |
-| `429` | stop; the MCP returns an upgrade/payment link |
+| `429` | stop; the MCP can return an upgrade link |
 
 ## Transport
 
 Production endpoints must use **HTTPS**. Plain `http://` is accepted only for
-`localhost`, `127.0.0.1` and `::1`, where traffic never leaves the machine; the
-SDKs and the MCP server reject any other plaintext URL at construction time.
+`localhost`, `127.0.0.1` and `::1`; the SDKs and MCP reject other plaintext URLs
+at construction time.
 
-Terminate TLS at your proxy or ingress and enable HSTS. An API key over plain
-HTTP is a leaked API key.
+Terminate TLS at your proxy and enable HSTS. An API key over plain HTTP is a
+leaked API key.
 
 ## Plans
 
@@ -117,18 +125,10 @@ HTTP is a leaked API key.
 | Evidence export | — | CSV + report | CSV + report | CSV + report |
 
 Free lets you see what the agent **would have done**. Enforcing is a paid feature
-by design: blocking real traffic deserves a contract.
+by design: blocking real money deserves a contract.
 
-Upgrade from the client with an admin key:
-
-```bash
-curl -X POST https://api.tradeguard.clearandfound.com/v1/billing/checkout \
-  -H "X-API-Key: tg_live_..." -H "Content-Type: application/json" \
-  -d '{"plan":"STARTER"}'
-```
-
-`GET /v1/billing/status` returns the current plan, quota and mode. The full
-matrix, the portal and the FAQ live in [docs/PRICING.md](docs/PRICING.md).
+`GET /v1/billing/status` returns plan, quota and mode. See
+[docs/PRICING.md](docs/PRICING.md).
 
 ## Repository layout
 
@@ -139,7 +139,7 @@ matrix, the portal and the FAQ live in [docs/PRICING.md](docs/PRICING.md).
 ├── mcp-server/          # zero-dependency MCP server (stdio)
 ├── sdk/python/          # stdlib client
 ├── sdk/typescript/      # fetch client
-├── policies/            # starter policy (paid packs live in the console)
+├── policies/            # starter policy
 └── examples/            # runnable examples + MCP config
 ```
 
@@ -148,23 +148,8 @@ matrix, the portal and the FAQ live in [docs/PRICING.md](docs/PRICING.md).
 ```bash
 python3 -m compileall -q sdk examples
 node --check mcp-server/server.mjs
-python3 - <<'PY'
-import glob, json
-for f in glob.glob('policies/*.json'):
-    json.load(open(f))
-print('policies ok')
-PY
+PYTHONPATH=sdk/python python -m unittest discover -s tests -v
+node --test tests/*.test.mjs
 ```
 
 CI runs the same checks on every push.
-
-## Security
-
-Do not commit API keys. The examples read them from the environment. Report
-vulnerabilities according to [SECURITY.md](SECURITY.md).
-
-## License
-
-Apache License 2.0 for the skill, MCP server, SDKs and examples. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-The TradeGuard name and logo are trademarks; the license does not grant trademark rights. See [TRADEMARKS.md](TRADEMARKS.md).

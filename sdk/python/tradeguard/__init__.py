@@ -23,6 +23,7 @@ from typing import Any, Dict, Mapping, Optional
 __all__ = [
     "TradeGuardClient",
     "Decision",
+    "Authorization",
     "TradeGuardError",
     "Unauthorized",
     "Forbidden",
@@ -86,6 +87,30 @@ class Decision:
         return self
 
 
+@dataclass(frozen=True)
+class Authorization:
+    decision_id: str
+    action: str
+    outcome: str
+    allowed: bool
+    review_required: bool
+    reason_code: Optional[str]
+    message: Optional[str]
+    policy_version: Optional[int]
+    amount: Optional[float]
+    currency: Optional[str]
+    evidence_hash: str
+    evidence_ref: str
+    approval_id: Optional[int]
+    quota_remaining: int
+    agent_id: Optional[str]
+
+    def require_allowed(self) -> "Authorization":
+        if not self.allowed:
+            raise Denied(self)  # type: ignore[arg-type]
+        return self
+
+
 class TradeGuardClient:
     def __init__(self, base_url: str, api_key: str, timeout: float = 5.0) -> None:
         if not api_key.startswith("tg_live_"):
@@ -130,6 +155,58 @@ class TradeGuardClient:
             policy_version=body.get("policyVersion"),
             notional=float(body["notional"]) if body.get("notional") is not None else None,
             quota_remaining=int(body.get("quotaRemaining", 0)),
+        )
+
+    def authorize(
+        self,
+        *,
+        action: str,
+        agent_id: Optional[str] = None,
+        amount: Optional[float] = None,
+        currency: Optional[str] = None,
+        counterparty: Optional[str] = None,
+        symbol: Optional[str] = None,
+        side: str = "BUY",
+        quantity: Optional[float] = None,
+        price: Optional[float] = None,
+        trader: Optional[str] = None,
+        context: Optional[Mapping[str, Any]] = None,
+        idempotency_key: Optional[str] = None,
+        approval_id: Optional[int] = None,
+    ) -> Authorization:
+        payload: Dict[str, Any] = {
+            "action": action.upper(),
+            "agentId": agent_id,
+            "amount": amount,
+            "currency": currency.upper() if currency else None,
+            "counterparty": counterparty,
+            "symbol": symbol.upper() if symbol else None,
+            "side": side,
+            "quantity": quantity,
+            "price": price,
+            "trader": trader or agent_id,
+            "context": dict(context or {}),
+            "approvalId": approval_id,
+        }
+        payload = {key: value for key, value in payload.items() if value is not None}
+        headers = {"Idempotency-Key": idempotency_key} if idempotency_key else None
+        body = self._request("POST", "/v1/authorize", payload, headers)
+        return Authorization(
+            decision_id=body["decisionId"],
+            action=body["action"],
+            outcome=body["outcome"],
+            allowed=bool(body["allowed"]),
+            review_required=bool(body.get("reviewRequired", False)),
+            reason_code=body.get("reasonCode"),
+            message=body.get("message"),
+            policy_version=body.get("policyVersion"),
+            amount=float(body["amount"]) if body.get("amount") is not None else None,
+            currency=body.get("currency"),
+            evidence_hash=body.get("evidenceHash", ""),
+            evidence_ref=body.get("evidenceRef", ""),
+            approval_id=body.get("approvalId"),
+            quota_remaining=int(body.get("quotaRemaining", 0)),
+            agent_id=body.get("agentId"),
         )
 
     def get_decision(self, decision_id: str) -> Dict[str, Any]:

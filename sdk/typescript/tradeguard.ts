@@ -34,6 +34,40 @@ export interface Decision {
   quotaRemaining: number;
 }
 
+export interface AuthorizeInput {
+  action: "TRADE" | "PAYMENT";
+  agentId?: string;
+  amount?: number;
+  currency?: string;
+  counterparty?: string;
+  symbol?: string;
+  side?: "BUY" | "SELL";
+  quantity?: number;
+  price?: number;
+  trader?: string;
+  context?: Record<string, unknown>;
+  idempotencyKey?: string;
+  approvalId?: number;
+}
+
+export interface Authorization {
+  decisionId: string;
+  action: "TRADE" | "PAYMENT";
+  outcome: "ALLOW" | "DENY" | "REVIEW";
+  allowed: boolean;
+  reviewRequired: boolean;
+  reasonCode: string | null;
+  message: string | null;
+  policyVersion: number | null;
+  amount: number | null;
+  currency: string | null;
+  evidenceHash: string;
+  evidenceRef: string;
+  approvalId: number | null;
+  quotaRemaining: number;
+  agentId: string | null;
+}
+
 export class TradeGuardError extends Error {
   constructor(
     message: string,
@@ -76,6 +110,28 @@ export class TradeGuard {
       trader: input.trader,
       context: input.context ?? {}
     }, input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : undefined);
+  }
+
+  async authorize(input: AuthorizeInput): Promise<Authorization> {
+    const payload: Record<string, unknown> = {
+      action: input.action,
+      agentId: input.agentId,
+      amount: input.amount,
+      currency: input.currency?.toUpperCase(),
+      counterparty: input.counterparty,
+      symbol: input.symbol?.toUpperCase(),
+      side: input.side ?? "BUY",
+      quantity: input.quantity,
+      price: input.price,
+      trader: input.trader ?? input.agentId,
+      context: input.context ?? {},
+      approvalId: input.approvalId
+    };
+    for (const key of Object.keys(payload)) {
+      if (payload[key] === undefined) delete payload[key];
+    }
+    return this.request<Authorization>("POST", "/v1/authorize", payload,
+      input.idempotencyKey ? { "Idempotency-Key": input.idempotencyKey } : undefined);
   }
 
   async getDecision(decisionId: string): Promise<Decision> {

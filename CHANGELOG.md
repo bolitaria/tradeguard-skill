@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- New `/v1/authorize` contract for **trades and payments** with
+  `ALLOW` / `DENY` / `REVIEW`, `evidenceHash`, `evidenceRef` and `approvalId`.
+- MCP tool `tradeguard_authorize`; `check_trade` remains for compatibility.
+- Python and TypeScript SDKs expose `authorize()`.
+- Skill now teaches the agent to stop on `REVIEW`, not just `DENY`.
+- `examples/authorize.py` and updated MCP/README/QUICKSTART.
+- Tests cover payment authorization and the new MCP tool.
+
 ## 1.0.5
 
 - Production URLs: `tradeguard.clearandfound.com` and

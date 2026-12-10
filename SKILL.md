@@ -1,76 +1,97 @@
 ---
 name: tradeguard-risk
-description: Validate trading orders against a deterministic pre-trade risk policy before an agent executes them. Use whenever an agent is about to place, size or forward an order, when a user asks whether a trade is allowed, or when you need the audit evidence of a previous decision.
+description: Authorize or deny a trade or payment before an AI agent executes it. Use when an agent is about to move money, place an order, or when you need ALLOW/DENY/REVIEW with a reason code, an approval id and verifiable evidence.
 ---
 
 # TradeGuard risk guard
 
-TradeGuard is a deterministic risk firewall. You propose an order; TradeGuard
-decides. Never execute an order that the API denied, and never "fix" a denial by
-retrying with different numbers unless the user explicitly asks for a new order.
+TradeGuard is a deterministic authorization firewall for agent actions. The
+agent proposes; TradeGuard decides. A prompt is not a control.
+
+Never execute an action that returns `DENY` or `REVIEW`. Never "fix" a denial by
+retrying with different numbers unless the user explicitly asks for a new
+action.
 
 ## When to use this skill
 
-- Before any action that sends an order to a broker, exchange or paper account.
-- When the user asks "can I buy/sell X?" and a risk policy is configured.
-- When you need to explain why a previous order was rejected.
-- Never for market analysis or price prediction: this skill only answers
-  allow/deny with a reason code and an audit id.
+- Before a trade is sent to a broker, exchange or paper account.
+- Before a payment, transfer, refund or procurement action.
+- When the user asks "can the agent pay this?" or "can I buy X?".
+- When you need the evidence of a previous decision.
+
+Never use it for market analysis, price prediction or investment advice. It only
+answers authorization with a reason and evidence.
 
 ## Configuration
 
 | Variable | Meaning |
 |---|---|
-| `TRADEGUARD_URL` | Base URL, e.g. `https://api.tradeguard.clearandfound.com` |
-| `TRADEGUARD_API_KEY` | `tg_live_...` key with the `decisions:write` scope |
+| `TRADEGUARD_URL` | HTTPS base URL provided by your operator, or `http://localhost:8080` for local development |
+| `TRADEGUARD_API_KEY` | `tg_live_...` with the `decisions:write` scope |
 
 Never print, log or store the API key in conversation output.
 
 ## Workflow
 
-1. Build the request with the exact order the agent intends to send:
-   `symbol`, `side` (`BUY`/`SELL`), `quantity`, `price`, `trader`.
-2. Add `context` only with facts you actually know (for example
-   `{"in_session": true, "account": "A-123"}`). Never invent values: a missing
-   fact must stay missing so the policy can deny on it.
-3. Send `POST /v1/decisions` with a unique `Idempotency-Key` (one per order).
-4. Read `decision`:
-   - `ALLOW` → the order may proceed. Quote `decisionId` in your final answer.
+1. Choose `action`: `TRADE` or `PAYMENT`.
+2. Build the exact action the agent intends to execute.
+   - TRADE: `symbol`, `side`, `quantity`, `price`, `trader`.
+   - PAYMENT: `amount`, `currency`, `counterparty`.
+3. Add `agentId` and only facts you actually know in `context`.
+4. Send `POST /v1/authorize` with a unique `Idempotency-Key`.
+5. Read `outcome`:
+   - `ALLOW` → execute; quote `decisionId` and `evidenceHash`.
+   - `REVIEW` → do **not** execute. Report `reasonCode`, `approvalId` and tell
+     the user a human approval is required.
    - `DENY` → do **not** execute. Report `reasonCode` and `message`.
-5. If `shadow` is `true`, the tenant is observing: `decision` is `ALLOW` but
-   `wouldDeny` tells what the policy thinks. Mention it to the user.
+6. If `reviewRequired` is `true`, wait for the approval; never auto-approve.
+7. Keep `evidenceHash` and `evidenceRef` with the result.
 
 ## HTTP contract
 
 ```http
-POST /v1/decisions
+POST /v1/authorize
 X-API-Key: tg_live_...
 Idempotency-Key: 8f14e45f-ea6b-4c1a-9d1f-1f0f2f3f4f5f
 Content-Type: application/json
 
 {
-  "symbol": "AAPL",
-  "side": "BUY",
-  "quantity": 100,
-  "price": 150.00,
-  "trader": "trader1",
-  "context": { "in_session": true }
+  "action": "PAYMENT",
+  "agentId": "procurement-agent",
+  "amount": 500,
+  "currency": "EUR",
+  "counterparty": "vendor-1",
+  "context": {"invoice": "INV-1"}
 }
 ```
 
 ```json
 {
-  "decisionId": "0e3c...",
-  "decision": "DENY",
-  "wouldDeny": true,
-  "shadow": false,
-  "reasonCode": "MAX_NOTIONAL",
-  "message": "Order above desk limit",
+  "decisionId": "0e3c5f1a-...",
+  "action": "PAYMENT",
+  "outcome": "REVIEW",
+  "allowed": false,
+  "reviewRequired": true,
+  "reasonCode": "PAY_LIMIT",
+  "message": "Payment above approval threshold",
   "policyVersion": 3,
-  "notional": 15000.00,
+  "amount": 500,
+  "currency": "EUR",
+  "evidenceHash": "64 hex chars",
+  "evidenceRef": "/v1/decisions/0e3c5f1a-...",
+  "approvalId": 42,
   "quotaRemaining": 998
 }
 ```
+
+A trade uses the same envelope with `symbol`, `side`, `quantity`, `price` and
+`trader` instead of `amount`, `currency` and `counterparty`.
+
+## Shadow mode
+
+If the tenant is in `SHADOW`, `allowed` can be `true` while the policy would
+have denied. Report `wouldDeny`/reason to the user, but do not claim the action
+was blocked.
 
 ## Error handling
 
@@ -78,24 +99,32 @@ Content-Type: application/json
 |---|---|---|
 | 401 | Missing or revoked key | Stop. Ask the operator for a key. Never retry blindly. |
 | 403 | Key lacks `decisions:write` | Stop. Report the scope problem. |
-| 400 | Invalid payload or unsafe policy | Fix the payload; do not retry unchanged. |
-| 429 | Monthly quota exhausted | Stop. Report the quota; do not loop. |
+| 400 | Invalid payload | Fix the payload; do not retry unchanged. |
+| 429 | Quota exhausted | Stop. Report the quota; do not loop. |
 | 5xx | Service failure | Treat as **DENY**: fail closed, tell the user. |
 
 ## Rules of engagement
 
-- A `DENY` is a business answer, not an error: do not catch it and continue.
-- Do not batch orders into one call to "save quota"; each order is a decision.
+- `DENY` and `REVIEW` are business answers, not transport errors.
+- Do not catch a denial and continue.
 - Do not fabricate `context` values to make a policy pass.
-- Always surface `decisionId` so the operator can find the evidence later.
+- Do not batch actions into one call to save quota.
+- Always surface `decisionId` and `evidenceHash` so the operator can find the
+  evidence later.
+
+## Evidence
+
+The response carries an `evidenceHash` and `evidenceRef`. Operators can export
+a portable bundle and verify it independently; the skill only needs to preserve
+the reference.
 
 ## Verification
 
 ```bash
-curl -s "$TRADEGUARD_URL/v1/decisions" \
+curl -s "$TRADEGUARD_URL/v1/authorize" \
   -H "X-API-Key: $TRADEGUARD_API_KEY" \
   -H 'Content-Type: application/json' \
-  -d '{"symbol":"AAPL","side":"BUY","quantity":1,"price":1,"trader":"trader1"}'
+  -d '{"action":"TRADE","agentId":"agent-1","symbol":"AAPL","side":"BUY","quantity":1,"price":1,"trader":"agent-1"}'
 ```
 
-Expected: `200` with `decision` either `ALLOW` or `DENY`, never a 5xx.
+Expected: `200` with `outcome` `ALLOW`, `DENY` or `REVIEW`; never a 5xx.

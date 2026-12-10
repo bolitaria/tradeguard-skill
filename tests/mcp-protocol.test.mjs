@@ -62,6 +62,7 @@ test("initialize, tools/list, ping and unknown method follow MCP", async () => {
 
   const tools = replies.get(2).result.tools.map((tool) => tool.name).sort();
   assert.deepEqual(tools, [
+    "tradeguard_authorize",
     "tradeguard_check_trade",
     "tradeguard_get_decision",
     "tradeguard_usage"
