@@ -22,7 +22,7 @@ jobs:
         run: PYTHONPATH=sdk/python python -m unittest discover -s tests -v
 
       - name: MCP error tests
-        run: node --test tests/
+        run: node --test tests/*.test.mjs
 
       - name: Validate policies
         run: |
