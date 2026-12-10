@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Adds MCP success-path tests and a release preflight (`scripts/preflight.sh`).
+- CI runs the MCP tests with an explicit glob, compatible with Node 20 and 22.
+- Version aligned across VERSION, npm, PyPI and the release artifacts.
+
 ## 1.0.3
 
 - MCP errors now carry a stable code (`QUOTA_EXCEEDED`, `RATE_LIMITED`,
