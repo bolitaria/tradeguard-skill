@@ -4,24 +4,32 @@ The client is free. The engine is the paid product.
 
 ## Matrix
 
-| | Free | Starter — €49/mo | Pro — €199/mo | Enterprise |
-|---|---|---|---|---|
-| Decisions/month | 100 | 10,000 | 100,000 | 2,000,000 |
-| Mode | `SHADOW` only | `SHADOW` + `ENFORCE` | `SHADOW` + `ENFORCE` | `SHADOW` + `ENFORCE` |
-| Policies | `trading-desk` | all three | all three | custom |
-| Evidence | 7 days, panel | CSV + report | CSV + report | CSV + report |
-| Support | community | email | email | SLA |
+| | Free | Starter — €299/mo | Growth — €599/mo | Pro — €1,200/mo | Enterprise |
+|---|---|---|---|---|---|
+| Decisions/month | 100 | 25,000 | 100,000 | 500,000 | 2,000,000 |
+| Mode | `SHADOW` only | `SHADOW` + `ENFORCE` | `SHADOW` + `ENFORCE` | `SHADOW` + `ENFORCE` | `SHADOW` + `ENFORCE` |
+| Policies | `trading-desk` | 3 | 10 | 25 | 100 |
+| Evidence | 7 days | 30 days | 30 days | 90 days | 5 years |
+| Webhooks | — | — | Yes | Yes | Yes |
+| SSO/SCIM | — | — | — | Yes | Yes |
+| Support | community | email 48 h target | email 24 h target | priority 24 h target | 4 h target under contract |
 
-Prices are placeholders until the checkout is configured; the engine reads the
-plan from Stripe metadata, not from the client.
+**Founder:** €99/month for the first three customers, prepaid three months, with
+a case study. It is a manual invoice, not a public plan. After three months the
+customer moves to Starter €299.
+
+There is **no €39 plan**.
+
+Prices are placeholders until checkout is configured; the engine reads the plan
+from Stripe metadata, not from the client.
 
 ## What free actually means
 
 - 100 decisions per calendar month.
 - Every decision is evaluated and stored, but `ENFORCE` is rejected: you see
   `wouldDeny` instead of a block.
-- Only the `trading-desk` policy. Installing `payment-approvals` or
-  `procurement` returns `403 PLAN_UPGRADE_REQUIRED`.
+- Only the `trading-desk` policy. Installing `payment-approvals` or `procurement`
+  returns `403 PLAN_UPGRADE_REQUIRED`.
 - `GET /v1/audit/export.csv` returns `403`; use the console instead.
 - When the quota is exhausted the API returns `429`.
 
@@ -39,7 +47,8 @@ curl -X POST https://api.tradeguard.clearandfound.com/v1/billing/checkout \
 ```
 
 The response contains a Stripe Checkout `url`. Open it, pay, and Stripe calls the
-webhook; the plan changes without a redeploy.
+webhook; the plan changes without a redeploy. Enterprise is sales-assisted and
+does not use self-serve checkout.
 
 Check the current state:
 
@@ -51,13 +60,14 @@ curl https://api.tradeguard.clearandfound.com/v1/billing/status \
 ```json
 {
   "plan": "STARTER",
-  "monthlyQuota": 10000,
+  "monthlyQuota": 25000,
   "enforcementMode": "SHADOW",
   "billingEnabled": true,
   "hasSubscription": true,
   "upgradePlans": [
-    {"plan": "STARTER", "monthlyQuota": 10000},
-    {"plan": "PRO", "monthlyQuota": 100000}
+    {"plan": "STARTER", "monthlyQuota": 25000, "priceEur": 299},
+    {"plan": "GROWTH", "monthlyQuota": 100000, "priceEur": 599},
+    {"plan": "PRO", "monthlyQuota": 500000, "priceEur": 1200}
   ]
 }
 ```
@@ -77,6 +87,7 @@ The portal is hosted by Stripe. Cancelling downgrades to `FREE` and forces
 - Quota: monthly, atomic. Exhausted → `429` with `quota_exhausted`.
 - Rate limit: per IP and per key, independent of the plan. Exceeded → `429` with
   `Retry-After`. It is a protection against abuse, not a pricing lever.
+- Overage: sales-assisted packs (10k/€39, 50k/€149, 200k/€399), not automatic.
 
 ## FAQ
 
@@ -88,8 +99,7 @@ the OpenAPI schema; the SDKs only need a URL and a key.
 **What happens to my evidence if I cancel?** It stays stored; export and
 enforcement stop.
 
-**Do you charge per decision or per month?** Per month, with a quota. Overage is
-not billed automatically; the API returns `429`.
+**Do you charge per decision or per month?** Per month, with a quota.
 
 **Is there a free trial of Starter?** No. Free is the trial; upgrade when you
 need blocking.

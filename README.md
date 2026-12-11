@@ -126,12 +126,14 @@ leaked API key.
 
 ## Plans
 
-| | Free | Starter — €49 | Pro — €199 | Enterprise |
-|---|---|---|---|---|
-| Decisions/month | 100 | 10,000 | 100,000 | 2,000,000 |
-| Mode | shadow only | shadow + enforce | shadow + enforce | shadow + enforce |
-| Policies | `trading-desk` | all three | all three | custom |
-| Evidence export | — | CSV + report | CSV + report | CSV + report |
+| | Free | Starter — €299 | Growth — €599 | Pro — €1,200 | Enterprise |
+|---|---|---|---|---|---|
+| Decisions/month | 100 | 25,000 | 100,000 | 500,000 | 2,000,000 |
+| Mode | shadow only | shadow + enforce | shadow + enforce | shadow + enforce | shadow + enforce |
+| Policies | `trading-desk` | 3 | 10 | 25 | 100 |
+| Webhooks | — | — | yes | yes | yes |
+| SSO/SCIM | — | — | — | yes | yes |
+| Evidence export | — | CSV + report | CSV + report | CSV + report | CSV + report |
 
 Free lets you see what the agent **would have done**. Enforcing is a paid feature
 by design: blocking real money deserves a contract.
